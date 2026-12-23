@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { hitung, jawabWilayah, pesanTemu, linkWA, asalKunjungan, berkasFoto, berkasDatar, juta, rupiah, WARNA, WILAYAH, TUJUAN, MODEL, WA } from '../app.js';
+import { hitung, jawabWilayah, pesanTemu, linkWA, asalKunjungan, berkasFoto, berkasDatar, juta, rupiah, WARNA, WILAYAH, TUJUAN, MODEL, WA, BUNGA } from '../app.js';
 
 const baca = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const html = baca('index.html'), css = baca('style.css'), js = baca('app.js'), hilang = baca('404.html');
@@ -57,6 +57,13 @@ test('hitungan cicilan', () => {
   assert.deepEqual(hitung({ harga: 1200, skema: 'cicil', dp: 50, tenor: 1 }), { uangMuka: 600, bulanan: 52.5 });
 });
 
+test('contoh cicilan di tanya jawab sama dengan kalkulator', () => {
+  const { uangMuka, bulanan } = hitung({ harga: tipe[0].harga, skema: 'cicil', dp: 10, tenor: 3 });
+  const polos = html.replaceAll('&nbsp;', ' ');
+  assert.ok(polos.includes(`uang muka ${rupiah(uangMuka)}, lalu sekitar Rp${(bulanan / 1e6).toFixed(1).replace('.', ',')} juta per bulan selama 3 tahun`));
+  assert.ok(polos.includes(`bunga flat ${BUNGA}% per tahun`));
+});
+
 test('test drive hanya dijanjikan di Jabodetabek', () => {
   for (const w of WILAYAH) for (const t of TUJUAN) for (const m of MODEL) {
     const s = { wilayah: w.id, tujuan: t.id, model: m.id }, jawab = jawabWilayah(s);
@@ -91,5 +98,6 @@ test('dasar SEO', () => {
   assert.equal(html.match(/<h1/g).length, 1);
   for (const t of [judul, des, html.match(/<h1>([^<]+)</)[1]]) assert.match(t, /iCAR.*Bekasi/);
   assert.doesNotMatch(html, /noindex/);
+  assert.equal(ld.find(x => x['@type'] === 'WebSite').name, html.match(/og:site_name" content="([^"]+)"/)[1]);
   assert.ok([...html.matchAll(/<img [^>]*>/g)].every(([i]) => /\salt="/.test(i)));
 });
