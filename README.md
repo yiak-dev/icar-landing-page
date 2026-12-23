@@ -14,8 +14,8 @@ Ini halaman pribadi sales, bukan situs resmi iCAR Indonesia.
 | Alamat | Pencarian yang dijawab |
 |---|---|
 | `/` | iCAR Bekasi, test drive, pilih tipe dan warna |
-| `/harga-icar-v23/` | Harga, cicilan, dan promo V23 |
-| `/harga-icar-v27/` | Harga, beda tipe, dan inden V27 |
+| `/harga-icar-v23/` | Harga, cicilan, promo, dan interior V23 |
+| `/harga-icar-v27/` | Harga, beda tipe, interior, dan inden V27 |
 | `/dealer-icar-bekasi/` | Dealer terdekat dari Bekasi dan Cikarang, dan jaraknya |
 
 Satu pencarian dijawab satu halaman. Dua halaman yang isinya sama akan saling berebut di Google, jadi jangan membuat halaman test drive terpisah, dan jangan membuat halaman per kecamatan.
@@ -131,6 +131,18 @@ Hasil yang benar: `pass 13` dan `fail 0`. Jalankan setiap selesai mengubah sesua
 4. Ubah tabel cicilan di `harga-icar-v23/index.html`. Angka yang benar ditunjukkan oleh tes.
 5. Buat ulang `foto/og.jpg`, karena harganya tertulis di gambar.
 6. Jalankan tes sampai lulus. Tes tidak bisa membaca tulisan di `og.jpg`.
+
+### Jawaban di bagian Interior
+
+Isinya diambil dari brosur iCAR Indonesia (V27 15 Desember 2026, V23 21 Desember 2026), kecuali tiga hal ini:
+
+| Isi | Sumber |
+|---|---|
+| V23 dirakit di Indonesia | Pernyataan Presiden Direktur Chery Group Indonesia di Otodriver, 23 Mei 2026. Kotanya berbeda-beda di berita, jadi tidak ditulis |
+| V27 5 kursi, versi 7 kursi direncanakan 2027 | Purwakarta Update 25 November 2026, Kumparan 26 November 2026 |
+| V27 Adventurer sekitar 165 km dengan listrik saja | Antara 2 Desember 2026, CNN Indonesia 23 November 2026 |
+
+Jumlah kursi V23 sengaja ditulis "paling nyaman untuk 4 orang". Brosurnya hanya menyebut dua sandaran kepala di baris kedua, dan media menulis 4 maupun 5 kursi. Ganti setelah ada kepastian dari ASCO.
 
 ### Nama, nomor, dan foto sales
 

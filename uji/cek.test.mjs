@@ -47,6 +47,19 @@ test('halaman harga memakai tabel dan harga yang sama dengan halaman utama', () 
   for (const m of ['V23', 'V27']) assert.ok(bersih(dealer).includes(`${m} mulai ${juta(milik(m)[0].harga)}`));
 });
 
+test('halaman harga menjawab yang sering dicari orang: interior, jumlah kursi, dan warna', () => {
+  for (const [m, h] of [['V23', v23], ['V27', v27]]) {
+    const bagian = bersih(h.split('id="interior"')[1]?.split('</section>')[0] || '');
+    assert.ok(bagian.includes(`<h2>Interior iCAR ${m}</h2>`), m);
+    assert.deepEqual([...bagian.matchAll(/<img src="\/foto\/([^"]+)\.webp"/g)].map(x => x[1]), [0, 1, 2, 3].map(i => berkasFoto(m.toLowerCase(), 'dalam', i)));
+    const jawab = Object.fromEntries([...bagian.matchAll(/<dt>([^<]+)<\/dt><dd>([\s\S]*?)<\/dd>/g)].map(([, tanya, isi]) => [tanya, isi.replace(/<[^>]+>/g, '')]));
+    /* Brosur V23 hanya menyebut dua sandaran kepala di baris kedua. Media menulis 4 dan 5 kursi, jadi jumlah resminya tidak ditulis. */
+    assert.match(jawab['Berapa seater?'], m === 'V23' ? /^Paling nyaman untuk 4 orang/ : /^5 kursi/);
+    for (const w of WARNA[m]) assert.match(jawab['Warna apa saja?'], new RegExp(w.nama, 'i'));
+  }
+  assert.match(v27, /REEV/);
+});
+
 test('CSP ketat dan tidak ada yang melanggarnya', () => {
   const csp = html.match(/Content-Security-Policy" content="([^"]+)"/)[1];
   assert.match(csp, /default-src 'none'/);

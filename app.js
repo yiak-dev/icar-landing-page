@@ -44,7 +44,7 @@ export const dihitung = (situs, asal, program = '') => situs === STATISTIK.situs
 /* Istilah di dasbor statistik untuk kode bagian, tombol, dan pilihan. Kode yang tidak ada di sini ditulis apa adanya. */
 export const ISTILAH = {
   atas: 'top', jasmine: 'about', bekasi: 'bekasi', 'dua-mobil': 'models', harga: 'pricing', warna: 'colors', putar: 'gallery', aksesoris: 'accessories', bayar: 'financing', tanya: 'faq', 'serah-terima': 'deliveries', coba: 'test drive',
-  cicilan: 'installment table', kalkulator: 'calculator', promo: 'promo', beda: 'comparison', 'surat-bekasi': 'Bekasi registration', tenaga: 'powertrain', inden: 'pre-order', showroom: 'showrooms', cikarang: 'dealer questions',
+  cicilan: 'installment table', kalkulator: 'calculator', promo: 'promo', interior: 'interior', beda: 'comparison', 'surat-bekasi': 'Bekasi registration', tenaga: 'powertrain', inden: 'pre-order', showroom: 'showrooms', cikarang: 'dealer questions',
   'harga-v23': 'V23 price page', 'otr-v23': 'V23 Bekasi price', 'harga-v27': 'V27 price page', 'inden-v27': 'V27 pre-order', dealer: 'dealer page',
   cicil: 'installment', spek: 'comparison', alamat: 'showrooms', aks: 'accessories', header: 'header', bantu: 'help me choose', 'bayar-v27': 'financing V27', temu: 'booking form', kontak: 'footer', bawah: 'sticky bar', simulasi: 'calculator',
   v23: 'V23', v27: 'V27', 'studio-V23': 'configurator V23', 'studio-V27': 'configurator V27', jabodetabek: 'other Greater Jakarta', jabar: 'West Java', jatim: 'East Java', jateng: 'Central Java', lain: 'other city', ketemu: 'meeting', 'tujuan-tanya': 'price inquiry', 'V23 dan V27': 'both', 5050: '50:50'
