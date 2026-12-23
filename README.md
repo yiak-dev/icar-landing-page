@@ -179,7 +179,7 @@ Kota ditebak dari alamat IP oleh Cloudflare dan dikirim balik server lewat heade
 
 Setiap nama dihitung satu kali per orang per kunjungan. Sumber pengunjung diambil dari `?dari=`. Bila kosong, dari situs asalnya.
 
-Kunjungan di `localhost` tidak dihitung. Untuk membuka halaman asli tanpa ikut dihitung, pakai `https://icarbekasi.com/?dari=tes`.
+Kunjungan di `localhost` dan kunjungan robot, misalnya alat periksa Google, tidak dihitung. Untuk membuka halaman asli tanpa ikut dihitung, pakai `https://icarbekasi.com/?dari=tes`.
 
 ## Menayangkan halaman
 

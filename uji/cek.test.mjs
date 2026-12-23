@@ -61,6 +61,15 @@ test('CSP ketat dan tidak ada yang melanggarnya', () => {
   assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\b|new Function/);
 });
 
+test('statistik tidak menghitung alat periksa Google dan robot lain', () => {
+  const googleHP = 'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.58 Mobile Safari/537.36 (compatible; Google-InspectionTool/1.0)';
+  const googlePC = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.58 Safari/537.36 (compatible; Google-InspectionTool/1.0)';
+  const bing = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/143.0.0.0 Safari/537.36';
+  for (const robot of [googleHP, googlePC, bing]) assert.equal(dihitung(STATISTIK.situs, '', robot), false, robot);
+  const android = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36';
+  const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+  for (const orang of [android, iphone]) assert.equal(dihitung(STATISTIK.situs, '', orang), true, orang);
+});
 test('statistik hanya menghitung di alamat asli dan tidak menghitung percobaan sendiri', () => {
   assert.equal(dihitung(STATISTIK.situs, ''), true);
   assert.equal(dihitung(STATISTIK.situs, 'ig'), true);

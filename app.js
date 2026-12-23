@@ -37,9 +37,10 @@ export const asalKunjungan = alamat => (new URLSearchParams(alamat).get('dari') 
 export const linkWA = (pesan, tombol, asal = '') => `https://wa.me/${WA}?text=${encodeURIComponent(`${pesan}\n\n(kode: ${['web', asal, tombol].filter(Boolean).join('-').toUpperCase()})`)}`;
 
 /* Statistik kunjungan dan klik, dikirim ke server sendiri. Tanpa cookie dan tanpa layanan luar. Isi pesan WhatsApp tidak ikut dikirim.
-   situs kosong = mati. Alamat dengan ?dari=tes tidak dihitung, untuk mencoba halaman sendiri. */
+   situs kosong = mati. Alamat dengan ?dari=tes tidak dihitung, untuk mencoba halaman sendiri.
+   Robot juga tidak dihitung. Tandanya tulisan "compatible;" di nama programnya, misalnya alat periksa Google. */
 export const STATISTIK = { alamat: '/hitung', situs: 'icarbekasi.com' };
-export const dihitung = (situs, asal) => situs === STATISTIK.situs && asal !== 'tes';
+export const dihitung = (situs, asal, program = '') => situs === STATISTIK.situs && asal !== 'tes' && !program.includes('compatible;');
 /* Istilah di dasbor statistik untuk kode bagian, tombol, dan pilihan. Kode yang tidak ada di sini ditulis apa adanya. */
 export const ISTILAH = {
   atas: 'top', jasmine: 'about', bekasi: 'bekasi', 'dua-mobil': 'models', harga: 'pricing', warna: 'colors', putar: 'gallery', aksesoris: 'accessories', bayar: 'financing', tanya: 'faq', 'serah-terima': 'deliveries', coba: 'test drive',
@@ -96,7 +97,7 @@ function pasang() {
   const sambung = (a, pesan) => { a.href = linkWA(pesan, a.dataset.wa, asal); a.target = '_blank'; a.rel = 'noopener'; };
   /* Kode asal ikut ke halaman lain di situs ini. Pesan WhatsApp dari sana tetap membawa asalnya, dan ?dari=tes tetap tidak dihitung. */
   if (asal) semua('a[href^="/"]').forEach(a => { const u = new URL(a.href); u.searchParams.set('dari', asal); a.href = u.pathname + u.search + u.hash; });
-  const hitungIni = dihitung(location.hostname, asal), sudah = new Set();
+  const hitungIni = dihitung(location.hostname, asal, navigator.userAgent), sudah = new Set();
   const situsAsal = document.referrer.startsWith(location.origin + '/') ? '' : document.referrer; // pindah halaman di situs ini bukan sumber pengunjung
   const catat = async (nama, isi) => {
     const p = nama ? `${nama}: ${ISTILAH[isi] || isi}` : location.pathname;
