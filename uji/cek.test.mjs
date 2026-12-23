@@ -64,6 +64,7 @@ test('test drive hanya dijanjikan di Jabodetabek', () => {
     if (!w.testDrive) assert.match(jawab, /Test drive baru bisa di Jabodetabek/);
     if (!w.testDrive && t.id === 'coba') assert.match(pesanTemu(s), /saat ke Jabodetabek/);
   }
+  assert.match(pesanTemu({ wilayah: 'bekasi', tujuan: 'coba', model: 'V23' }), /saya di Bekasi dan mau test drive iCAR V23/);
   assert.match(jawabWilayah({ wilayah: 'jateng', tujuan: 'ketemu', model: 'V23' }), /belum ada dealer/);
 });
 
@@ -85,7 +86,10 @@ test('dasar SEO', () => {
   const judul = html.match(/<title>([^<]+)</)[1], des = html.match(/name="description" content="([^"]+)"/)[1], kanon = html.match(/rel="canonical" href="([^"]+)"/)[1];
   assert.ok(judul.length <= 60 && des.length <= 170, `${judul.length} ${des.length}`);
   assert.ok(kanon.startsWith('https://') && baca('sitemap.xml').includes(`<loc>${kanon}</loc>`) && html.includes(`og:url" content="${kanon}"`));
+  assert.ok(baca('robots.txt').includes(`Sitemap: ${kanon}sitemap.xml`));
+  assert.doesNotMatch(baca('robots.txt'), /Disallow: \/\s/);
   assert.equal(html.match(/<h1/g).length, 1);
+  for (const t of [judul, des, html.match(/<h1>([^<]+)</)[1]]) assert.match(t, /iCAR.*Bekasi/);
   assert.doesNotMatch(html, /noindex/);
   assert.ok([...html.matchAll(/<img [^>]*>/g)].every(([i]) => /\salt="/.test(i)));
 });

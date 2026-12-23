@@ -5,18 +5,36 @@
 Halaman jualan satu halaman untuk Jasmine Azzahra, sales mobil iCAR V23 dan V27 di ASCO Automotive.
 Tujuannya satu: pengunjung melihat mobil dan harganya, lalu menghubungi Jasmine lewat WhatsApp atau telepon.
 
+Alamatnya `icarbekasi.com`, dan pembeli yang dituju ada di Bekasi.
+
 Ini halaman pribadi sales, bukan situs resmi iCAR Indonesia.
 
 ## Isi halaman
 
-1. Foto utama, harga mulai, dan tombol WhatsApp
+1. Foto utama, harga mulai, dan tombol test drive
 2. Perkenalan sales
-3. Pilih mobil: tipe, warna, sudut pandang, dan harga
-4. Semua warna V23, lalu foto luar dan dalam V23 dan V27
-5. Aksesoris: foto dan dua video
-6. Cara bayar dan hitungan cicilan V23
-7. Tanya jawab, serah terima, dan alamat showroom
-8. Atur test drive: tiga pertanyaan yang menjadi pesan WhatsApp
+3. Beli iCAR dari Bekasi: test drive, showroom terdekat, dan harga
+4. Pilih mobil: tipe, warna, sudut pandang, dan harga
+5. Semua warna V23, lalu foto luar dan dalam V23 dan V27
+6. Aksesoris: foto dan dua video
+7. Cara bayar dan hitungan cicilan V23
+8. Tanya jawab, serah terima, dan alamat showroom
+9. Atur test drive: tiga pertanyaan yang menjadi pesan WhatsApp
+
+## Arah desain
+
+Pembacanya calon pembeli 35 sampai 58 tahun yang sudah punya mobil off-road. Tulisan besar, kalimat pendek, tanpa animasi.
+
+| Keputusan | Alasan |
+|---|---|
+| Satu sudut foto dipotong miring | Mengikuti bodi V23 yang kotak dan huruf V di logonya |
+| Tombol bersudut kecil, bukan lonjong | Sama tegasnya dengan mobilnya |
+| Oranye hanya untuk tombol utama dan pilihan aktif | Orang langsung tahu apa yang harus ditekan |
+| Hijau hanya untuk bagian Jasmine dan test drive | Menandai bagian yang berhubungan dengan orangnya |
+| Foto V23 lebih besar daripada V27 | V23 siap, V27 masih inden |
+| Jawaban lebih besar daripada pertanyaan | Bisa dibaca sekilas |
+| Montserrat | Hurufnya lebar dan jelas di layar HP |
+| Tombol "Menu" memakai tulisan, bukan tiga garis | Lebih mudah dikenali |
 
 ## Tech stack
 
@@ -56,7 +74,7 @@ Jangan membuka `index.html` dengan klik dua kali. Browser memblokir `app.js` bil
 ## Menjalankan tes
 
 ```sh
-node --test uji/
+node --test
 ```
 
 Hasil yang benar: `pass 8` dan `fail 0`. Jalankan setiap selesai mengubah sesuatu. Tes ini memeriksa:
@@ -67,7 +85,7 @@ Hasil yang benar: `pass 8` dan `fail 0`. Jalankan setiap selesai mengubah sesuat
 - hitungan cicilan benar
 - test drive hanya dijanjikan di Jabodetabek
 - semua foto dan video yang dipakai ada, dan tidak ada yang menganggur
-- judul, deskripsi, dan sitemap lengkap
+- judul, deskripsi, sitemap, dan `robots.txt` lengkap, dan menyebut Bekasi
 
 ## Susunan berkas
 
@@ -78,6 +96,7 @@ Hasil yang benar: `pass 8` dan `fail 0`. Jalankan setiap selesai mengubah sesuat
 | `app.js` | Pilih mobil, geser foto, hitung cicilan, susun pesan WhatsApp |
 | `404.html` | Halaman saat alamat salah |
 | `sitemap.xml` | Alamat halaman untuk mesin pencari |
+| `robots.txt` | Izin untuk mesin pencari, dan letak `sitemap.xml` |
 | `foto/` | Foto. Akhiran `-s` adalah versi HP |
 | `foto/datar/` | Mobil berlatar transparan untuk pilihan warna |
 | `foto/warna/` | Foto semua warna V23 |
@@ -124,15 +143,17 @@ Untuk mengetahui asal pengunjung, tambahkan `?dari=` di alamat yang dibagikan. C
 Repo ini hanya menyimpan kode. GitHub Pages tidak diaktifkan di sini.
 
 1. Siapkan hosting berkas statis dengan HTTPS.
-2. Ganti alamat lama di tiga berkas. Contoh untuk Git Bash, macOS memakai `sed -i ''`:
+2. Alamat `https://icarbekasi.com` sudah tertulis di kode. Bila alamatnya berubah, ganti di tiga berkas. Contoh untuk Git Bash, macOS memakai `sed -i ''`:
 
    ```sh
-   sed -i 's#https://yudistioizza.github.io/icar-landing-page/#https://alamat-baru.com/#g; s#https://yudistioizza.github.io#https://alamat-baru.com#g' index.html 404.html sitemap.xml
+   sed -i 's#https://icarbekasi.com#https://alamat-baru.com#g' index.html sitemap.xml robots.txt
    ```
 
 3. Jalankan tes.
 4. Unggah semua berkas kecuali `uji/`, `README.md`, dan `.gitignore`.
-5. Buka alamat baru, lalu coba satu tombol WhatsApp dan satu video.
+5. Atur hosting supaya alamat yang salah menampilkan `404.html`.
+6. Buka alamat baru, lalu coba satu tombol WhatsApp dan satu video.
+7. Daftarkan alamatnya di Google Search Console, lalu kirim `sitemap.xml`.
 
 ## Keamanan
 

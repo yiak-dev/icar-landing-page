@@ -8,7 +8,8 @@ export const WARNA = {
 const RINGKAS = { V23: ['jarak', 'tenaga', 'penggerak', 'kamera'], V27: ['tenaga', 'akselerasi', 'penggerak', 'atap'] };
 
 export const WILAYAH = [
-  { id: 'jabodetabek', label: 'Jabodetabek', testDrive: true },
+  { id: 'bekasi', label: 'Bekasi', testDrive: true },
+  { id: 'jabodetabek', label: 'Jabodetabek lainnya', asal: 'Jabodetabek', testDrive: true },
   { id: 'jabar', label: 'Bandung, Jawa Barat', showroom: 'Bandung' },
   { id: 'jatim', label: 'Surabaya, Jawa Timur', showroom: 'Surabaya' },
   { id: 'jateng', label: 'Jawa Tengah', tanpaDealer: true },
@@ -56,7 +57,7 @@ export function jawabWilayah({ wilayah, tujuan, model }) {
 
 export function pesanTemu({ wilayah, tujuan, model }) {
   const w = cari(WILAYAH, wilayah), mobil = 'iCAR ' + model;
-  const asal = w.id === 'lain' ? 'saya di luar Jabodetabek' : 'saya di ' + w.label;
+  const asal = w.id === 'lain' ? 'saya di luar Jabodetabek' : 'saya di ' + (w.asal || w.label);
   const mau = tujuan === 'tanya' ? 'mau tanya harga ' + mobil
     : tujuan === 'ketemu' ? 'mau ketemu untuk lihat ' + mobil
     : 'mau test drive ' + mobil + (w.testDrive ? '' : ' saat ke Jabodetabek');
@@ -92,7 +93,7 @@ function pasang() {
   const temu = satu('[data-temu]');
   {
     const jawab = buat('p', { class: 'j-jawab', 'aria-live': 'polite' }), pesan = buat('p', { class: 'j-pesan' }), kirim = buat('a', { class: 'btn', 'data-wa': 'temu' }, 'Kirim ke WhatsApp Jasmine');
-    temu.append(pilihan('wilayah', 'Anda di mana?', WILAYAH, 'jabodetabek'), pilihan('tujuan', 'Mau apa dulu?', TUJUAN, 'coba'), pilihan('model', 'Mobil yang mana?', MODEL, 'V23'),
+    temu.append(pilihan('wilayah', 'Anda di mana?', WILAYAH, 'bekasi'), pilihan('tujuan', 'Mau apa dulu?', TUJUAN, 'coba'), pilihan('model', 'Mobil yang mana?', MODEL, 'V23'),
       buat('div', { class: 'j-hasil' }, jawab, buat('p', { class: 'j-label' }, 'Pesan yang akan terkirim'), pesan, kirim));
     const segarkan = () => {
       const s = Object.fromEntries(['wilayah', 'tujuan', 'model'].map(n => [n, satu(`[name=${n}]:checked`, temu).value]));
@@ -182,6 +183,9 @@ function pasang() {
 
   semua('[data-saklar]').forEach(s => s.addEventListener('change', () => s.closest('[data-banding]').classList.toggle('hanya-beda', s.checked)));
   semua('a[data-pesan]').forEach(a => sambung(a, a.dataset.pesan));
+
+  const menu = satu('#menu');
+  menu.addEventListener('click', e => { if (e.target.closest('a')) menu.hidePopover?.(); });
 
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-tab],[data-buka],[data-ambil],[data-dialog],[data-tutup]');
