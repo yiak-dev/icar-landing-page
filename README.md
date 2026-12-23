@@ -1,1 +1,146 @@
-# icar-landing-page
+# iCAR landing page
+
+![iCAR V23 oranye, mulai Rp399,9 juta](foto/og.jpg)
+
+Halaman jualan satu halaman untuk Jasmine Azzahra, sales mobil iCAR V23 dan V27 di ASCO Automotive.
+Tujuannya satu: pengunjung melihat mobil dan harganya, lalu menghubungi Jasmine lewat WhatsApp atau telepon.
+
+Ini halaman pribadi sales, bukan situs resmi iCAR Indonesia.
+
+## Isi halaman
+
+1. Foto utama, harga mulai, dan tombol WhatsApp
+2. Perkenalan sales
+3. Pilih mobil: tipe, warna, sudut pandang, dan harga
+4. Semua warna V23, lalu foto luar dan dalam V23 dan V27
+5. Aksesoris: foto dan dua video
+6. Cara bayar dan hitungan cicilan V23
+7. Tanya jawab, serah terima, dan alamat showroom
+8. Atur test drive: tiga pertanyaan yang menjadi pesan WhatsApp
+
+## Tech stack
+
+| Bagian | Yang dipakai |
+|---|---|
+| Halaman | HTML, satu berkas |
+| Tampilan | CSS biasa, tanpa framework |
+| Interaksi | JavaScript biasa (ES module), tanpa library |
+| Huruf | Montserrat, disimpan di repo ini |
+| Gambar dan video | WebP dua ukuran (desktop dan HP), MP4 H.264 tanpa suara |
+| Tes | Penguji bawaan Node.js (`node:test`) |
+| Database, server, build | Tidak ada |
+
+Tidak ada `package.json` dan tidak ada yang perlu di-install untuk menjalankan halaman ini.
+
+## Menjalankan di komputer
+
+Yang dibutuhkan: [Git](https://git-scm.com) dan [Node.js](https://nodejs.org) versi 22.12 atau lebih baru.
+
+1. Ambil kodenya.
+
+   ```sh
+   git clone https://github.com/yiak-dev/icar-landing-page.git
+   cd icar-landing-page
+   ```
+
+2. Jalankan server lokal. Saat pertama kali, jawab `y` bila diminta mengunduh `serve`.
+
+   ```sh
+   npx serve .
+   ```
+
+3. Buka alamat yang muncul di terminal, biasanya http://localhost:3000.
+
+Jangan membuka `index.html` dengan klik dua kali. Browser memblokir `app.js` bila halaman tidak dibuka lewat server.
+
+## Menjalankan tes
+
+```sh
+node --test uji/
+```
+
+Hasil yang benar: `pass 8` dan `fail 0`. Jalankan setiap selesai mengubah sesuatu. Tes ini memeriksa:
+
+- harga sama di tabel, foto utama, deskripsi, contoh cicilan, dan data Google
+- aturan keamanan halaman tidak dilanggar
+- tautan WhatsApp dan telepon menuju nomor yang benar
+- hitungan cicilan benar
+- test drive hanya dijanjikan di Jabodetabek
+- semua foto dan video yang dipakai ada, dan tidak ada yang menganggur
+- judul, deskripsi, dan sitemap lengkap
+
+## Susunan berkas
+
+| Berkas | Isi |
+|---|---|
+| `index.html` | Semua tulisan, tabel harga dan spesifikasi, data untuk Google |
+| `style.css` | Tampilan |
+| `app.js` | Pilih mobil, geser foto, hitung cicilan, susun pesan WhatsApp |
+| `404.html` | Halaman saat alamat salah |
+| `sitemap.xml` | Alamat halaman untuk mesin pencari |
+| `foto/` | Foto. Akhiran `-s` adalah versi HP |
+| `foto/datar/` | Mobil berlatar transparan untuk pilihan warna |
+| `foto/warna/` | Foto semua warna V23 |
+| `foto/mobil/` | Foto luar dan dalam |
+| `foto/aksesoris/` | Foto aksesoris |
+| `foto/video/` | Video dan gambar sampulnya |
+| `uji/cek.test.mjs` | Tes |
+| `.nojekyll` | Hanya dipakai bila halaman ditayangkan di GitHub Pages |
+
+## Mengubah isi
+
+### Harga
+
+1. Ubah `data-harga` dan tulisan harga di dua tabel `data-banding` di `index.html`. Pilihan mobil dan hitungan cicilan membaca dari sana.
+2. Ubah harga yang sama di foto utama, bagian "Ada dua mobil", deskripsi di `<head>`, contoh cara bayar, dan data Google (`application/ld+json`).
+3. Buat ulang `foto/og.jpg`, karena harganya tertulis di gambar.
+4. Jalankan tes. Tes gagal bila ada harga di `index.html` yang terlewat, tetapi tidak bisa membaca tulisan di `og.jpg`.
+
+### Nama, nomor, dan foto sales
+
+1. Ganti nomor `6285779111761` di `app.js` dan `index.html`.
+2. Ganti nama "Jasmine" di `index.html`, `app.js`, dan `uji/cek.test.mjs`.
+3. Ganti `foto/jasmine-azzahra-sales-icar.webp` dan `foto/jasmine-kecil.webp`.
+4. Jalankan tes.
+
+### Foto
+
+1. Simpan dua ukuran dengan nama yang sama: `nama.webp` dan `nama-s.webp` (lebar 800 px).
+2. Bila jumlah atau keterangan foto berubah, ubah daftar `FOTO` di `app.js` dan jumlahnya di `uji/cek.test.mjs`.
+3. Samarkan pelat nomor, wajah, dan rumah pembeli.
+
+### Bunga cicilan
+
+Ubah `BUNGA` di awal `app.js`. Angkanya hanya untuk ilustrasi.
+
+## Pesan WhatsApp
+
+Setiap tombol membuka WhatsApp dengan pesan yang sudah ditulis dan kode di akhir, misalnya `(kode: WEB-TEMU)`. Kode ini menunjukkan tombol mana yang ditekan.
+
+Untuk mengetahui asal pengunjung, tambahkan `?dari=` di alamat yang dibagikan. Contoh: `?dari=ig` mengubah kodenya menjadi `WEB-IG-TEMU`.
+
+## Menayangkan halaman
+
+Repo ini hanya menyimpan kode. GitHub Pages tidak diaktifkan di sini.
+
+1. Siapkan hosting berkas statis dengan HTTPS.
+2. Ganti alamat lama di tiga berkas. Contoh untuk Git Bash, macOS memakai `sed -i ''`:
+
+   ```sh
+   sed -i 's#https://yudistioizza.github.io/icar-landing-page/#https://alamat-baru.com/#g; s#https://yudistioizza.github.io#https://alamat-baru.com#g' index.html 404.html sitemap.xml
+   ```
+
+3. Jalankan tes.
+4. Unggah semua berkas kecuali `uji/`, `README.md`, dan `.gitignore`.
+5. Buka alamat baru, lalu coba satu tombol WhatsApp dan satu video.
+
+## Keamanan
+
+- Content Security Policy hanya mengizinkan berkas dari alamat halaman ini sendiri. Kode, gaya, dan gambar dari situs lain ditolak.
+- Tidak ada `innerHTML`, form, cookie, atau data pengunjung yang disimpan.
+- Halaman menolak ditampilkan di dalam situs lain.
+- Google Analytics atau Meta Pixel tidak akan berjalan sebelum aturan di `<head>` dilonggarkan.
+
+## Hak pakai
+
+Merek, logo, dan foto milik pemiliknya masing-masing. Jangan dipakai ulang tanpa izin.
