@@ -1,0 +1,46 @@
+# Pemantau dari luar server. Bila situs mati, GitHub mengirim email ke pemilik akun yang terakhir mengubah jadwal di berkas ini.
+# Jadwal GitHub bisa telat beberapa menit, dan berhenti sendiri bila repo ini 60 hari tanpa commit (tab Actions, tombol Enable workflow).
+name: Pantau situs
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pantau
+
+jobs:
+  cek:
+    name: ${{ matrix.nama }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nama: icarbekasi.com
+            alamat: https://icarbekasi.com/?dari=tes
+            isi: iCAR Bekasi
+          - nama: yiak.dev
+            alamat: https://yiak.dev/id
+            isi: YIAK
+    steps:
+      - name: Buka halaman, ulangi sampai 4 kali
+        env:
+          ALAMAT: ${{ matrix.alamat }}
+          ISI: ${{ matrix.isi }}
+        run: |
+          for i in 1 2 3 4; do
+            kode=$(curl -sSL -m 20 -A 'pantau-situs' -o halaman.html -w '%{http_code}' "$ALAMAT") || true
+            if [ "$kode" = 200 ] && grep -q "$ISI" halaman.html; then
+              echo "Normal pada percobaan $i"
+              exit 0
+            fi
+            echo "Percobaan $i gagal, kode $kode"
+            sleep 45
+          done
+          echo "::error::$ALAMAT tidak normal selama sekitar 3 menit"
+          exit 1

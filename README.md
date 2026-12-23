@@ -184,7 +184,7 @@ Repo ini hanya menyimpan kode. GitHub Pages tidak diaktifkan di sini.
 9. Setiap kali isi berubah, beri tahu Bing, Yandex, Naver, dan Seznam lewat IndexNow. Kuncinya berkas `bc4d8bec719f02f6b9004fa6752bb881.txt`, memang boleh dilihat umum:
 
    ```sh
-   curl "https://api.indexnow.org/indexnow?url=https://icarbekasi.com/&key=bc4d8bec719f02f6b9004fa6752bb881"
+   curl "https://www.bing.com/indexnow?url=https://icarbekasi.com/&key=bc4d8bec719f02f6b9004fa6752bb881"
    ```
 
 ## Keamanan
@@ -193,6 +193,8 @@ Repo ini hanya menyimpan kode. GitHub Pages tidak diaktifkan di sini.
 - Tidak ada `innerHTML`, form, atau cookie. Nama, nomor, dan isi pesan pengunjung tidak ikut tercatat di statistik.
 - Halaman menolak ditampilkan di dalam situs lain.
 - Google Analytics atau Meta Pixel tidak akan berjalan sebelum aturan di `<head>` dilonggarkan.
+- Alamatnya lewat proxy Cloudflare, jadi alamat server tidak tampil di DNS. Di Cloudflare, Browser Cache TTL harus "Respect Existing Headers". Selain itu, perubahan `app.js` dan `style.css` telat sampai ke pengunjung.
+- `.github/workflows/pantau.yml` membuka situs dari luar tiap 15 menit. Bila gagal, GitHub mengirim email. Jadwalnya berhenti sendiri bila repo ini 60 hari tanpa commit, lalu perlu dinyalakan lagi di tab Actions.
 
 ## Hak pakai
 
