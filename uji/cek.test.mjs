@@ -27,8 +27,8 @@ test('harga sama di tabel, hero, deskripsi, contoh cicilan, dan data Google', ()
 test('CSP ketat dan tidak ada yang melanggarnya', () => {
   const csp = html.match(/Content-Security-Policy" content="([^"]+)"/)[1];
   assert.match(csp, /default-src 'none'/);
-  assert.doesNotMatch(csp.replace(" connect-src 'self' https://gateway.umami.is;", ''), /unsafe|\*|https?:/);
-  assert.ok(csp.includes(new URL(STATISTIK.alamat).origin));
+  assert.doesNotMatch(csp, /unsafe|\*|https?:/);
+  assert.match(csp, /connect-src 'self';/); // dipakai statistik, dan Lighthouse membaca robots.txt lewat aturan ini
   for (const h of [html, hilang]) {
     assert.doesNotMatch(h, /<style|\sstyle=|\son[a-z]+=|javascript:/i);
     assert.ok([...h.matchAll(/<script(?![^>]*ld\+json)[^>]*>/g)].every(([s]) => s.includes('src="app.js"')));
@@ -38,13 +38,14 @@ test('CSP ketat dan tidak ada yang melanggarnya', () => {
 });
 
 test('statistik hanya menghitung di alamat asli dan tidak menghitung percobaan sendiri', () => {
-  assert.equal(dihitung(STATISTIK.situs, ''), Boolean(STATISTIK.id));
-  assert.equal(dihitung(STATISTIK.situs, 'ig'), Boolean(STATISTIK.id));
+  assert.equal(dihitung(STATISTIK.situs, ''), true);
+  assert.equal(dihitung(STATISTIK.situs, 'ig'), true);
   assert.equal(dihitung(STATISTIK.situs, 'tes'), false);
   assert.equal(dihitung('localhost', ''), false);
   assert.ok(html.includes(`https://${STATISTIK.situs}/`));
-  assert.equal(namaIsian({ name: 'studio-varian-V23' }), 'varian');
-  assert.equal(namaIsian({ name: 'tenor' }), 'tenor');
+  assert.match(STATISTIK.alamat, /^\/[a-z]+$/);
+  assert.deepEqual(namaIsian('studio-warna-V23'), ['warna', 'V23']);
+  assert.deepEqual(namaIsian('tenor'), ['tenor', '']);
 });
 
 test('kode asal dari alamat dibersihkan', () => {

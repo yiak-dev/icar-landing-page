@@ -140,21 +140,23 @@ Untuk mengetahui asal pengunjung, tambahkan `?dari=` di alamat yang dibagikan. C
 
 ## Statistik
 
-Kunjungan dan klik dikirim ke [Umami](https://umami.is), layanan yang sama dengan yiak.dev. Pengaturannya `STATISTIK` di awal `app.js`. Kosongkan `id` untuk mematikan.
+Halaman mengirim hitungan ke `/hitung` di alamatnya sendiri. Server meneruskannya ke [GoatCounter](https://www.goatcounter.com) yang berjalan di server yang sama. Pengaturannya `STATISTIK` di awal `app.js`. Kosongkan `situs` untuk mematikan.
 
-| Nama di Umami | Kapan tercatat | Rinciannya |
-|---|---|---|
-| `klik-whatsapp` | Tombol atau tautan WhatsApp ditekan | `lokasi` tombol, ditambah tipe, warna, wilayah, atau hitungan cicilan yang sedang dipilih |
-| `klik-telepon` | Tombol telepon ditekan | `lokasi` |
-| `klik-peta` | Peta showroom dibuka | `showroom` |
-| `klik-instagram` | Tautan Instagram ditekan | `lokasi` |
-| `klik-menu` | Menu atau tombol ke bagian lain ditekan | `tujuan`, `lokasi` |
-| `buka-jendela` | Hitungan cicilan, tabel perbandingan, atau alamat dibuka | `isi`, `lokasi` |
-| `ganti-pilihan` | Mobil, tipe, warna, sudut, wilayah, uang muka, atau tenor diganti | Nama dan isi pilihannya |
-| `geser-foto`, `putar-video` | Sekali per kunjungan untuk tiap galeri atau video | `foto`, `video` |
-| `baca-bagian` | Satu bagian ada di tengah layar paling sedikit 1 detik | `bagian` |
+| Nama di dasbor | Artinya |
+|---|---|
+| `/` | Halaman dibuka |
+| `WhatsApp: ...` | Tombol WhatsApp ditekan. Isinya sama dengan kode di pesan, misalnya `studio-V23` |
+| `Chat tipe: ...`, `Chat warna: ...`, dan `Chat` lainnya | Pilihan yang sedang aktif saat tombol WhatsApp ditekan |
+| `Pilih tipe: ...`, `Pilih warna: ...`, dan `Pilih` lainnya | Pilihan diganti, belum tentu lanjut chat |
+| `Telepon: ...`, `Peta: ...`, `Instagram: ...` | Tautan itu ditekan |
+| `Menu: ...` | Menu atau tombol menuju bagian itu ditekan |
+| `Buka: ...` | Hitungan cicilan (`cicil`), tabel perbandingan (`spek`), atau alamat dibuka |
+| `Foto: ...`, `Video: ...` | Galeri digeser atau video diputar |
+| `Baca: ...` | Bagian itu ada di tengah layar paling sedikit 1 detik |
 
-Kunjungan di komputer sendiri (`localhost`) tidak dihitung. Untuk membuka halaman asli tanpa ikut dihitung, pakai `https://icarbekasi.com/?dari=tes`.
+Setiap nama dihitung satu kali per orang per kunjungan. Sumber pengunjung diambil dari `?dari=`. Bila kosong, dari situs asalnya.
+
+Kunjungan di `localhost` tidak dihitung. Untuk membuka halaman asli tanpa ikut dihitung, pakai `https://icarbekasi.com/?dari=tes`.
 
 ## Menayangkan halaman
 
@@ -170,13 +172,14 @@ Repo ini hanya menyimpan kode. GitHub Pages tidak diaktifkan di sini.
 3. Jalankan tes.
 4. Unggah semua berkas kecuali `uji/`, `README.md`, dan `.gitignore`.
 5. Atur hosting supaya alamat yang salah menampilkan `404.html`.
-6. Buka alamat baru, lalu coba satu tombol WhatsApp dan satu video.
-7. Daftarkan alamatnya di Google Search Console, lalu kirim `sitemap.xml`.
+6. Bila statistik dipakai, teruskan `POST /hitung` ke `/count` milik GoatCounter. Tanpa itu halaman tetap jalan, hanya tidak ada hitungan.
+7. Buka alamat baru, lalu coba satu tombol WhatsApp dan satu video.
+8. Daftarkan alamatnya di Google Search Console, lalu kirim `sitemap.xml`.
 
 ## Keamanan
 
-- Content Security Policy hanya mengizinkan berkas dari alamat halaman ini sendiri. Kode, gaya, dan gambar dari situs lain ditolak. Satu-satunya alamat luar yang boleh dihubungi adalah `gateway.umami.is`, untuk mengirim hitungan statistik.
-- Tidak ada `innerHTML`, form, atau cookie. Nama, nomor, dan isi pesan pengunjung tidak dikirim ke mana pun.
+- Content Security Policy hanya mengizinkan berkas dari alamat halaman ini sendiri. Kode, gaya, dan gambar dari situs lain ditolak, dan halaman tidak mengirim apa pun ke situs lain.
+- Tidak ada `innerHTML`, form, atau cookie. Nama, nomor, dan isi pesan pengunjung tidak ikut tercatat di statistik.
 - Halaman menolak ditampilkan di dalam situs lain.
 - Google Analytics atau Meta Pixel tidak akan berjalan sebelum aturan di `<head>` dilonggarkan.
 

@@ -36,11 +36,11 @@ const cari = (daftar, id) => daftar.find(x => x.id === id);
 export const asalKunjungan = alamat => (new URLSearchParams(alamat).get('dari') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20);
 export const linkWA = (pesan, tombol, asal = '') => `https://wa.me/${WA}?text=${encodeURIComponent(`${pesan}\n\n(kode: ${['web', asal, tombol].filter(Boolean).join('-').toUpperCase()})`)}`;
 
-/* Statistik kunjungan dan klik di Umami, sama dengan yiak.dev. Tanpa cookie dan tanpa skrip dari luar. Isi pesan WhatsApp tidak ikut dikirim.
-   id kosong = mati. Alamat dengan ?dari=tes tidak dihitung, untuk mencoba halaman sendiri. */
-export const STATISTIK = { id: '', alamat: 'https://gateway.umami.is/api/send', situs: 'icarbekasi.com' };
-export const dihitung = (situs, asal) => Boolean(STATISTIK.id) && situs === STATISTIK.situs && asal !== 'tes';
-export const namaIsian = i => (i.name || '').replace(/^studio-|-V\d+$/g, '');
+/* Statistik kunjungan dan klik, dikirim ke server sendiri. Tanpa cookie dan tanpa layanan luar. Isi pesan WhatsApp tidak ikut dikirim.
+   situs kosong = mati. Alamat dengan ?dari=tes tidak dihitung, untuk mencoba halaman sendiri. */
+export const STATISTIK = { alamat: '/hitung', situs: 'icarbekasi.com' };
+export const dihitung = (situs, asal) => situs === STATISTIK.situs && asal !== 'tes';
+export const namaIsian = nama => nama.match(/^(?:studio-)?(.+?)(?:-(V\d+))?$/).slice(1).map(x => x || ''); // "studio-warna-V23" jadi ['warna', 'V23']
 
 export function hitung({ harga, skema, dp, tenor }) {
   if (skema === '5050') return { sekarang: harga / 2, nanti: harga / 2 };
@@ -86,13 +86,14 @@ function pasang() {
   const asal = asalKunjungan(location.search);
   const sambung = (a, pesan) => { a.href = linkWA(pesan, a.dataset.wa, asal); a.target = '_blank'; a.rel = 'noopener'; };
   const hitungIni = dihitung(location.hostname, asal), sudah = new Set();
-  const catat = (nama, data) => {
-    if (!hitungIni) return;
-    fetch(STATISTIK.alamat, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'event', payload: {
-      website: STATISTIK.id, hostname: location.hostname, url: location.pathname + location.search, referrer: document.referrer, title: document.title,
-      language: navigator.language, screen: `${screen.width}x${screen.height}`, name: nama, data } }) }).catch(() => {});
+  const catat = (nama, isi) => {
+    const p = nama ? `${nama}: ${isi}` : '/';
+    if (!hitungIni || sudah.has(p)) return;
+    sudah.add(p);
+    const q = new URLSearchParams({ p, r: asal || document.referrer, s: [screen.width, screen.height, devicePixelRatio] });
+    if (nama) q.set('e', 'true'); else q.set('t', document.title);
+    fetch(`${STATISTIK.alamat}?${q}`, { method: 'POST', keepalive: true }).catch(() => {});
   };
-  const catatSekali = (nama, data) => { const k = nama + JSON.stringify(data); if (!sudah.has(k)) { sudah.add(k); catat(nama, data); } };
   const pasangFoto = (img, nama, besar = 1400) => { img.srcset = `foto/${nama}-s.webp 800w, foto/${nama}.webp ${besar}w`; img.src = `foto/${nama}.webp`; };
   const pilihan = (nama, judul, isi, aktif, type = 'radio') => buat('fieldset', { class: `j-pilih j-${nama}` }, buat('legend', null, judul),
     buat('div', null, ...isi.map(x => buat('label', null, buat('input', { type, name: nama, value: x.id, checked: x.id === aktif }), buat('span', null, ...(x.isi || [x.label]))))));
@@ -181,7 +182,7 @@ function pasang() {
       teks.replaceChildren(n, buat('span', null, `Foto ${i + 1} dari ${d[bagian].length}`));
       if (fakta) { fakta.replaceChildren(...d.fakta.map(([a, b]) => buat('li', null, buat('b', null, a), b))); satu('.ingat', el).textContent = d.ingat; }
     };
-    const geser = n => { const j = FOTO[mobil][bagian].length; i = (i + n + j) % j; tampil(); catatSekali('geser-foto', { foto: mobil }); };
+    const geser = n => { const j = FOTO[mobil][bagian].length; i = (i + n + j) % j; tampil(); catat('Foto', mobil); };
     semua('[data-geser]', el).forEach(b => b.addEventListener('click', () => geser(+b.dataset.geser)));
     for (const [kunci, ubah] of [['set', v => { bagian = v; }], ['mobil', v => { mobil = v; }]]) {
       const tombol = semua(`[data-${kunci}]`, el);
@@ -216,31 +217,35 @@ function pasang() {
 
   function pantau() {
     const alat = '[data-studio],[data-temu],[data-simulasi]';
-    const tempat = e => e.closest('section[id],dialog,header,footer,.bawah')?.id || (e.closest('header') ? 'menu-atas' : e.closest('footer') ? 'kaki' : e.closest('.bawah') ? 'tombol-bawah' : 'halaman');
-    const isian = kotak => Object.fromEntries(kotak ? semua('input:checked,select', kotak).filter(i => i.name && !i.closest('[hidden]')).map(i => [namaIsian(i), i.value]) : []);
+    const catatIsian = (awal, i) => {
+      const [nama, model] = namaIsian(i.name), v = cari(VARIAN, i.value);
+      if (v) catat(awal + ' tipe', `${v.model} ${v.nama}`);
+      else if (nama !== 'sudut') catat(`${awal} ${nama}`, `${nama === 'warna' ? model + ' ' : ''}${i.nextElementSibling.textContent}`);
+    };
     catat();
 
     document.addEventListener('click', e => {
       const t = e.target.closest('a,button');
       if (!t) return;
-      const d = t.dataset, ke = t.getAttribute('href') || '', lokasi = tempat(t);
-      if (d.wa) catat('klik-whatsapp', { lokasi: d.wa, ...isian(t.closest(alat)) });
-      else if (ke.startsWith('tel:')) catat('klik-telepon', { lokasi });
-      else if (ke.includes('google.com/maps')) catat('klik-peta', { showroom: t.textContent.replace('Buka peta ', '') });
-      else if (ke.includes('instagram.com')) catat('klik-instagram', { lokasi });
-      else if (ke.startsWith('#')) catat('klik-menu', { tujuan: ke.slice(1), lokasi });
-      else if (d.dialog) catat('buka-jendela', { isi: d.dialog, lokasi });
-      else if (d.tab) catat('ganti-pilihan', { mobil: d.tab });
-      else if (d.sudut) catat('ganti-pilihan', { sudut: d.sudut });
+      const d = t.dataset, ke = t.getAttribute('href') || '', kotak = t.closest(alat);
+      if (d.wa) {
+        catat('WhatsApp', d.wa);
+        if (kotak) semua('input:checked,select', kotak).filter(i => i.name && !i.closest('.j-pilih[hidden]')).forEach(i => catatIsian('Chat', i));
+      } else if (ke.startsWith('tel:')) catat('Telepon', t.closest('section').id);
+      else if (ke.includes('google.com/maps')) catat('Peta', t.textContent.replace('Buka peta ', ''));
+      else if (ke.includes('instagram.com')) catat('Instagram', t.textContent);
+      else if (ke.startsWith('#')) catat('Menu', ke.slice(1));
+      else if (d.dialog) catat('Buka', d.dialog);
+      else if (d.tab) catat('Pilih mobil', d.tab);
     }, true);
-    document.addEventListener('change', e => { if (e.target.closest(alat)) catat('ganti-pilihan', { [namaIsian(e.target)]: e.target.value }); });
-    semua('video').forEach(v => v.addEventListener('play', () => catatSekali('putar-video', { video: v.getAttribute('src').split('/').pop() })));
+    document.addEventListener('change', e => { if (e.target.closest(alat)) catatIsian('Pilih', e.target); });
+    semua('video').forEach(v => v.addEventListener('play', () => catat('Video', v.getAttribute('src').split('/').pop())));
 
     /* Bagian dihitung terbaca bila berada di tengah layar paling sedikit satu detik, jadi gulir cepat tidak ikut. */
     const jeda = new Map();
     const baca = new IntersectionObserver(daftar => daftar.forEach(({ target, isIntersecting }) => {
       clearTimeout(jeda.get(target));
-      if (isIntersecting) jeda.set(target, setTimeout(() => { baca.unobserve(target); catat('baca-bagian', { bagian: target.id }); }, 1000));
+      if (isIntersecting) jeda.set(target, setTimeout(() => { baca.unobserve(target); catat('Baca', target.id); }, 1000));
     }), { rootMargin: '-50% 0px' });
     semua('main section[id]:not(#atas)').forEach(s => baca.observe(s));
   }
