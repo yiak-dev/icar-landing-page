@@ -43,6 +43,8 @@ export const dihitung = (situs, asal) => situs === STATISTIK.situs && asal !== '
 /* Istilah di dasbor statistik untuk kode bagian, tombol, dan pilihan. Kode yang tidak ada di sini ditulis apa adanya. */
 export const ISTILAH = {
   atas: 'top', jasmine: 'about', bekasi: 'bekasi', 'dua-mobil': 'models', harga: 'pricing', warna: 'colors', putar: 'gallery', aksesoris: 'accessories', bayar: 'financing', tanya: 'faq', 'serah-terima': 'deliveries', coba: 'test drive',
+  cicilan: 'installment table', kalkulator: 'calculator', promo: 'promo', beda: 'comparison', 'surat-bekasi': 'Bekasi registration', tenaga: 'powertrain', inden: 'pre-order', showroom: 'showrooms', cikarang: 'dealer questions',
+  'harga-v23': 'V23 price page', 'otr-v23': 'V23 Bekasi price', 'harga-v27': 'V27 price page', 'inden-v27': 'V27 pre-order', dealer: 'dealer page',
   cicil: 'installment', spek: 'comparison', alamat: 'showrooms', aks: 'accessories', header: 'header', bantu: 'help me choose', 'bayar-v27': 'financing V27', temu: 'booking form', kontak: 'footer', bawah: 'sticky bar', simulasi: 'calculator',
   v23: 'V23', v27: 'V27', 'studio-V23': 'configurator V23', 'studio-V27': 'configurator V27', jabodetabek: 'other Greater Jakarta', jabar: 'West Java', jatim: 'East Java', jateng: 'Central Java', lain: 'other city', ketemu: 'meeting', 'tujuan-tanya': 'price inquiry', 'V23 dan V27': 'both', 5050: '50:50'
 };
@@ -92,12 +94,15 @@ function pasang() {
   const tekan = (daftar, aktif) => daftar.forEach(b => b.setAttribute('aria-pressed', b === aktif));
   const asal = asalKunjungan(location.search);
   const sambung = (a, pesan) => { a.href = linkWA(pesan, a.dataset.wa, asal); a.target = '_blank'; a.rel = 'noopener'; };
+  /* Kode asal ikut ke halaman lain di situs ini. Pesan WhatsApp dari sana tetap membawa asalnya, dan ?dari=tes tetap tidak dihitung. */
+  if (asal) semua('a[href^="/"]').forEach(a => { const u = new URL(a.href); u.searchParams.set('dari', asal); a.href = u.pathname + u.search + u.hash; });
   const hitungIni = dihitung(location.hostname, asal), sudah = new Set();
+  const situsAsal = document.referrer.startsWith(location.origin + '/') ? '' : document.referrer; // pindah halaman di situs ini bukan sumber pengunjung
   const catat = async (nama, isi) => {
-    const p = nama ? `${nama}: ${ISTILAH[isi] || isi}` : '/';
+    const p = nama ? `${nama}: ${ISTILAH[isi] || isi}` : location.pathname;
     if (!hitungIni || sudah.has(p)) return;
     sudah.add(p);
-    const q = new URLSearchParams({ p, r: asal || document.referrer, s: [screen.width, screen.height, devicePixelRatio] });
+    const q = new URLSearchParams({ p, r: asal || situsAsal, s: [screen.width, screen.height, devicePixelRatio] });
     if (nama) q.set('e', 'true'); else q.set('t', document.title);
     try { return await fetch(`${STATISTIK.alamat}?${q}`, { method: 'POST', keepalive: true }); } catch { /* statistik gagal tidak boleh mengganggu halaman */ }
   };
@@ -112,8 +117,9 @@ function pasang() {
   })));
   const namaVarian = v => `iCAR ${v.model} ${v.nama}`;
 
+  /* Halaman harga dan dealer hanya punya sebagian alat di bawah ini. */
   const temu = satu('[data-temu]');
-  {
+  if (temu) {
     const jawab = buat('p', { class: 'j-jawab', 'aria-live': 'polite' }), pesan = buat('p', { class: 'j-pesan' }), kirim = buat('a', { class: 'btn', 'data-wa': 'temu' }, 'Kirim ke WhatsApp Jasmine');
     temu.append(pilihan('wilayah', 'Anda di mana?', WILAYAH, 'bekasi'), pilihan('tujuan', 'Mau apa dulu?', TUJUAN, 'coba'), pilihan('model', 'Mobil yang mana?', MODEL, 'V23'),
       buat('div', { class: 'j-hasil' }, jawab, buat('p', { class: 'j-label' }, 'Pesan yang akan terkirim'), pesan, kirim));
@@ -125,7 +131,7 @@ function pasang() {
   }
 
   const simulasi = satu('[data-simulasi]'), tipe = buat('select', { name: 'tipe' }, ...VARIAN.filter(v => v.model === 'V23').map(v => buat('option', { value: v.id }, `V23 ${v.nama}, ${rupiah(v.harga)}`)));
-  {
+  if (simulasi) {
     const angka = (a, akhir) => a.map(n => ({ id: String(n), label: n + akhir })), p = c => buat('p', { class: c });
     const label = p('j-label'), besar = p('j-besar'), rinci = p('j-rinci'), catatan = p('j-catatan'), minta = buat('a', { class: 'btn', 'data-wa': 'simulasi' }, 'Minta hitungan resmi');
     besar.setAttribute('aria-live', 'polite');
@@ -170,7 +176,7 @@ function pasang() {
   });
 
   const bantu = satu('.bantu'), buka = m => { satu(`[data-studio=${m}]`).append(bantu); semua('[data-studio]').forEach(e => { e.hidden = e.dataset.studio !== m; }); tekan(semua('[data-tab]'), satu(`[data-tab=${m}]`)); };
-  buka('V23');
+  if (bantu) buka('V23');
 
   const sudut = semua('[data-sudut]');
   sudut.forEach(b => b.addEventListener('click', () => {
@@ -182,12 +188,16 @@ function pasang() {
   semua('[data-putar]').forEach(el => {
     let mobil = el.dataset.putar, bagian = 'luar', i = 0, x0 = null;
     const img = satu('.putar img', el), kotak = satu('.putar', el), teks = satu('.bilah p', el), fakta = satu('.fakta', el);
-    const tampil = () => {
-      const d = FOTO[mobil], n = d[bagian][i], f = berkasFoto(mobil, bagian, i);
-      pasangFoto(img, f); kotak.style.backgroundImage = `url(foto/${f}-s.webp)`;
-      img.alt = `iCAR ${f.includes('v27') ? 'V27' : 'V23'}, ${n.toLowerCase()}`;
+    const tulis = () => {
+      const d = FOTO[mobil], n = d[bagian][i];
       teks.replaceChildren(n, buat('span', null, `Foto ${i + 1} dari ${d[bagian].length}`));
       if (fakta) { fakta.replaceChildren(...d.fakta.map(([a, b]) => buat('li', null, buat('b', null, a), b))); satu('.ingat', el).textContent = d.ingat; }
+    };
+    const tampil = () => {
+      const f = berkasFoto(mobil, bagian, i);
+      pasangFoto(img, f); kotak.style.backgroundImage = `url(foto/${f}-s.webp)`;
+      img.alt = `iCAR ${f.includes('v27') ? 'V27' : 'V23'}, ${FOTO[mobil][bagian][i].toLowerCase()}`;
+      tulis();
     };
     const geser = n => { const j = FOTO[mobil][bagian].length; i = (i + n + j) % j; tampil(); catat('Gallery', mobil); };
     semua('[data-geser]', el).forEach(b => b.addEventListener('click', () => geser(+b.dataset.geser)));
@@ -198,6 +208,7 @@ function pasang() {
     kotak.addEventListener('pointerdown', e => { x0 = e.clientX; kotak.setPointerCapture(e.pointerId); });
     kotak.addEventListener('pointermove', e => { if (x0 === null) return; const d = e.clientX - x0; if (Math.abs(d) > 70) { geser(d < 0 ? 1 : -1); x0 = e.clientX; } });
     for (const n of ['pointerup', 'pointercancel']) kotak.addEventListener(n, () => { x0 = null; });
+    tulis(); // ditulis sejak awal supaya tinggi halaman tidak berubah saat digulir, dan tautan ke bagian di bawahnya mendarat tepat
     el.tampil = tampil; pengamat.observe(el);
   });
 
@@ -245,7 +256,7 @@ function pasang() {
       } else if (ke.startsWith('tel:')) catat('Phone click', t.closest('section').id);
       else if (ke.includes('google.com/maps')) catat('Map click', t.textContent.replace('Buka peta ', ''));
       else if (ke.includes('instagram.com')) catat('Instagram click', t.textContent);
-      else if (ke.startsWith('#')) catat('Nav click', ke.slice(1));
+      else if (ke.includes('#')) catat('Nav click', ke.split('#')[1]);
       else if (d.dialog) catat('Dialog open', d.dialog);
       else if (d.tab) catat('Select model', d.tab);
     }, true);
