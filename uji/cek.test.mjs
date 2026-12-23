@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { hitung, jawabWilayah, pesanTemu, linkWA, asalKunjungan, berkasFoto, berkasDatar, juta, rupiah, WARNA, WILAYAH, TUJUAN, MODEL, WA, BUNGA } from '../app.js';
+import { hitung, jawabWilayah, pesanTemu, linkWA, asalKunjungan, berkasFoto, berkasDatar, juta, rupiah, WARNA, WILAYAH, TUJUAN, MODEL, WA, BUNGA, STATISTIK, dihitung, namaIsian } from '../app.js';
 
 const baca = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const html = baca('index.html'), css = baca('style.css'), js = baca('app.js'), hilang = baca('404.html');
@@ -27,13 +27,24 @@ test('harga sama di tabel, hero, deskripsi, contoh cicilan, dan data Google', ()
 test('CSP ketat dan tidak ada yang melanggarnya', () => {
   const csp = html.match(/Content-Security-Policy" content="([^"]+)"/)[1];
   assert.match(csp, /default-src 'none'/);
-  assert.doesNotMatch(csp, /unsafe|\*|https?:/);
+  assert.doesNotMatch(csp.replace(" connect-src 'self' https://gateway.umami.is;", ''), /unsafe|\*|https?:/);
+  assert.ok(csp.includes(new URL(STATISTIK.alamat).origin));
   for (const h of [html, hilang]) {
     assert.doesNotMatch(h, /<style|\sstyle=|\son[a-z]+=|javascript:/i);
     assert.ok([...h.matchAll(/<script(?![^>]*ld\+json)[^>]*>/g)].every(([s]) => s.includes('src="app.js"')));
   }
   assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\b|new Function/);
   assert.ok([...html.matchAll(/<a [^>]*target="_blank"[^>]*>/g)].every(([a]) => a.includes('noopener')));
+});
+
+test('statistik hanya menghitung di alamat asli dan tidak menghitung percobaan sendiri', () => {
+  assert.equal(dihitung(STATISTIK.situs, ''), Boolean(STATISTIK.id));
+  assert.equal(dihitung(STATISTIK.situs, 'ig'), Boolean(STATISTIK.id));
+  assert.equal(dihitung(STATISTIK.situs, 'tes'), false);
+  assert.equal(dihitung('localhost', ''), false);
+  assert.ok(html.includes(`https://${STATISTIK.situs}/`));
+  assert.equal(namaIsian({ name: 'studio-varian-V23' }), 'varian');
+  assert.equal(namaIsian({ name: 'tenor' }), 'tenor');
 });
 
 test('kode asal dari alamat dibersihkan', () => {

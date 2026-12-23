@@ -138,6 +138,24 @@ Setiap tombol membuka WhatsApp dengan pesan yang sudah ditulis dan kode di akhir
 
 Untuk mengetahui asal pengunjung, tambahkan `?dari=` di alamat yang dibagikan. Contoh: `?dari=ig` mengubah kodenya menjadi `WEB-IG-TEMU`.
 
+## Statistik
+
+Kunjungan dan klik dikirim ke [Umami](https://umami.is), layanan yang sama dengan yiak.dev. Pengaturannya `STATISTIK` di awal `app.js`. Kosongkan `id` untuk mematikan.
+
+| Nama di Umami | Kapan tercatat | Rinciannya |
+|---|---|---|
+| `klik-whatsapp` | Tombol atau tautan WhatsApp ditekan | `lokasi` tombol, ditambah tipe, warna, wilayah, atau hitungan cicilan yang sedang dipilih |
+| `klik-telepon` | Tombol telepon ditekan | `lokasi` |
+| `klik-peta` | Peta showroom dibuka | `showroom` |
+| `klik-instagram` | Tautan Instagram ditekan | `lokasi` |
+| `klik-menu` | Menu atau tombol ke bagian lain ditekan | `tujuan`, `lokasi` |
+| `buka-jendela` | Hitungan cicilan, tabel perbandingan, atau alamat dibuka | `isi`, `lokasi` |
+| `ganti-pilihan` | Mobil, tipe, warna, sudut, wilayah, uang muka, atau tenor diganti | Nama dan isi pilihannya |
+| `geser-foto`, `putar-video` | Sekali per kunjungan untuk tiap galeri atau video | `foto`, `video` |
+| `baca-bagian` | Satu bagian ada di tengah layar paling sedikit 1 detik | `bagian` |
+
+Kunjungan di komputer sendiri (`localhost`) tidak dihitung. Untuk membuka halaman asli tanpa ikut dihitung, pakai `https://icarbekasi.com/?dari=tes`.
+
 ## Menayangkan halaman
 
 Repo ini hanya menyimpan kode. GitHub Pages tidak diaktifkan di sini.
@@ -157,8 +175,8 @@ Repo ini hanya menyimpan kode. GitHub Pages tidak diaktifkan di sini.
 
 ## Keamanan
 
-- Content Security Policy hanya mengizinkan berkas dari alamat halaman ini sendiri. Kode, gaya, dan gambar dari situs lain ditolak.
-- Tidak ada `innerHTML`, form, cookie, atau data pengunjung yang disimpan.
+- Content Security Policy hanya mengizinkan berkas dari alamat halaman ini sendiri. Kode, gaya, dan gambar dari situs lain ditolak. Satu-satunya alamat luar yang boleh dihubungi adalah `gateway.umami.is`, untuk mengirim hitungan statistik.
+- Tidak ada `innerHTML`, form, atau cookie. Nama, nomor, dan isi pesan pengunjung tidak dikirim ke mana pun.
 - Halaman menolak ditampilkan di dalam situs lain.
 - Google Analytics atau Meta Pixel tidak akan berjalan sebelum aturan di `<head>` dilonggarkan.
 
