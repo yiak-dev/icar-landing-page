@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { hitung, jawabWilayah, pesanTemu, linkWA, asalKunjungan, berkasFoto, berkasDatar, juta, rupiah, WARNA, WILAYAH, TUJUAN, MODEL, WA, BUNGA, STATISTIK, dihitung, namaIsian } from '../app.js';
+import { hitung, jawabWilayah, pesanTemu, linkWA, asalKunjungan, berkasFoto, berkasDatar, juta, rupiah, WARNA, WILAYAH, TUJUAN, MODEL, WA, BUNGA, STATISTIK, dihitung, namaIsian, ISTILAH } from '../app.js';
 
 const baca = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const html = baca('index.html'), css = baca('style.css'), js = baca('app.js'), hilang = baca('404.html');
@@ -46,6 +46,9 @@ test('statistik hanya menghitung di alamat asli dan tidak menghitung percobaan s
   assert.match(STATISTIK.alamat, /^\/[a-z]+$/);
   assert.deepEqual(namaIsian('studio-warna-V23'), ['warna', 'V23']);
   assert.deepEqual(namaIsian('tenor'), ['tenor', '']);
+  const kode = [...html.matchAll(/<(?:section|dialog)[^>]* id="([^"]+)"|data-wa="([^"]+)"/g)].map(m => m[1] || m[2]);
+  assert.ok(kode.length > 15);
+  assert.deepEqual(kode.filter(k => !ISTILAH[k]), []); // bagian dan tombol baru harus diberi istilah
 });
 
 test('kode asal dari alamat dibersihkan', () => {

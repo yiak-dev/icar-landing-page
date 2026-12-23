@@ -40,6 +40,13 @@ export const linkWA = (pesan, tombol, asal = '') => `https://wa.me/${WA}?text=${
    situs kosong = mati. Alamat dengan ?dari=tes tidak dihitung, untuk mencoba halaman sendiri. */
 export const STATISTIK = { alamat: '/hitung', situs: 'icarbekasi.com' };
 export const dihitung = (situs, asal) => situs === STATISTIK.situs && asal !== 'tes';
+/* Istilah di dasbor statistik untuk kode bagian, tombol, dan pilihan. Kode yang tidak ada di sini ditulis apa adanya. */
+export const ISTILAH = {
+  atas: 'top', jasmine: 'about', bekasi: 'bekasi', 'dua-mobil': 'models', harga: 'pricing', warna: 'colors', putar: 'gallery', aksesoris: 'accessories', bayar: 'financing', tanya: 'faq', 'serah-terima': 'deliveries', coba: 'test drive',
+  cicil: 'installment', spek: 'comparison', alamat: 'showrooms', aks: 'accessories', header: 'header', bantu: 'help me choose', 'bayar-v27': 'financing V27', temu: 'booking form', kontak: 'footer', bawah: 'sticky bar', simulasi: 'calculator',
+  v23: 'V23', v27: 'V27', 'studio-V23': 'configurator V23', 'studio-V27': 'configurator V27', jabodetabek: 'other Greater Jakarta', jabar: 'West Java', jatim: 'East Java', jateng: 'Central Java', lain: 'other city', ketemu: 'meeting', 'tujuan-tanya': 'price inquiry', 'V23 dan V27': 'both', 5050: '50:50'
+};
+const ISIAN = { warna: 'color', wilayah: 'area', tujuan: 'intent', skema: 'payment', dp: 'down payment' };
 export const namaIsian = nama => nama.match(/^(?:studio-)?(.+?)(?:-(V\d+))?$/).slice(1).map(x => x || ''); // "studio-warna-V23" jadi ['warna', 'V23']
 
 export function hitung({ harga, skema, dp, tenor }) {
@@ -86,13 +93,13 @@ function pasang() {
   const asal = asalKunjungan(location.search);
   const sambung = (a, pesan) => { a.href = linkWA(pesan, a.dataset.wa, asal); a.target = '_blank'; a.rel = 'noopener'; };
   const hitungIni = dihitung(location.hostname, asal), sudah = new Set();
-  const catat = (nama, isi) => {
-    const p = nama ? `${nama}: ${isi}` : '/';
+  const catat = async (nama, isi) => {
+    const p = nama ? `${nama}: ${ISTILAH[isi] || isi}` : '/';
     if (!hitungIni || sudah.has(p)) return;
     sudah.add(p);
     const q = new URLSearchParams({ p, r: asal || document.referrer, s: [screen.width, screen.height, devicePixelRatio] });
     if (nama) q.set('e', 'true'); else q.set('t', document.title);
-    fetch(`${STATISTIK.alamat}?${q}`, { method: 'POST', keepalive: true }).catch(() => {});
+    try { return await fetch(`${STATISTIK.alamat}?${q}`, { method: 'POST', keepalive: true }); } catch { /* statistik gagal tidak boleh mengganggu halaman */ }
   };
   const pasangFoto = (img, nama, besar = 1400) => { img.srcset = `foto/${nama}-s.webp 800w, foto/${nama}.webp ${besar}w`; img.src = `foto/${nama}.webp`; };
   const pilihan = (nama, judul, isi, aktif, type = 'radio') => buat('fieldset', { class: `j-pilih j-${nama}` }, buat('legend', null, judul),
@@ -182,7 +189,7 @@ function pasang() {
       teks.replaceChildren(n, buat('span', null, `Foto ${i + 1} dari ${d[bagian].length}`));
       if (fakta) { fakta.replaceChildren(...d.fakta.map(([a, b]) => buat('li', null, buat('b', null, a), b))); satu('.ingat', el).textContent = d.ingat; }
     };
-    const geser = n => { const j = FOTO[mobil][bagian].length; i = (i + n + j) % j; tampil(); catat('Foto', mobil); };
+    const geser = n => { const j = FOTO[mobil][bagian].length; i = (i + n + j) % j; tampil(); catat('Gallery', mobil); };
     semua('[data-geser]', el).forEach(b => b.addEventListener('click', () => geser(+b.dataset.geser)));
     for (const [kunci, ubah] of [['set', v => { bagian = v; }], ['mobil', v => { mobil = v; }]]) {
       const tombol = semua(`[data-${kunci}]`, el);
@@ -219,33 +226,37 @@ function pasang() {
     const alat = '[data-studio],[data-temu],[data-simulasi]';
     const catatIsian = (awal, i) => {
       const [nama, model] = namaIsian(i.name), v = cari(VARIAN, i.value);
-      if (v) catat(awal + ' tipe', `${v.model} ${v.nama}`);
-      else if (nama !== 'sudut') catat(`${awal} ${nama}`, `${nama === 'warna' ? model + ' ' : ''}${i.nextElementSibling.textContent}`);
+      if (v) catat(awal + ' variant', `${v.model} ${v.nama}`);
+      else if (nama === 'warna') catat(awal + ' color', `${model} ${cari(WARNA[model], i.value).resmi}`);
+      else if (nama !== 'sudut') catat(`${awal} ${ISIAN[nama] || nama}`, ISTILAH[`${nama}-${i.value}`] || ISTILAH[i.value] || i.nextElementSibling.textContent);
     };
-    catat();
+    /* Perkiraan kota berasal dari alamat IP dan dikirim balik oleh server, misalnya "Bekasi, West Java, ID". */
+    let kota = '';
+    catat().then(r => { kota = [...new Set((r?.headers.get('X-Kota') || '').split(', ').filter(Boolean))].join(', '); if (kota) catat('City', kota); });
 
     document.addEventListener('click', e => {
       const t = e.target.closest('a,button');
       if (!t) return;
       const d = t.dataset, ke = t.getAttribute('href') || '', kotak = t.closest(alat);
       if (d.wa) {
-        catat('WhatsApp', d.wa);
+        catat('WhatsApp click', d.wa);
+        if (kota) catat('WhatsApp city', kota);
         if (kotak) semua('input:checked,select', kotak).filter(i => i.name && !i.closest('.j-pilih[hidden]')).forEach(i => catatIsian('Chat', i));
-      } else if (ke.startsWith('tel:')) catat('Telepon', t.closest('section').id);
-      else if (ke.includes('google.com/maps')) catat('Peta', t.textContent.replace('Buka peta ', ''));
-      else if (ke.includes('instagram.com')) catat('Instagram', t.textContent);
-      else if (ke.startsWith('#')) catat('Menu', ke.slice(1));
-      else if (d.dialog) catat('Buka', d.dialog);
-      else if (d.tab) catat('Pilih mobil', d.tab);
+      } else if (ke.startsWith('tel:')) catat('Phone click', t.closest('section').id);
+      else if (ke.includes('google.com/maps')) catat('Map click', t.textContent.replace('Buka peta ', ''));
+      else if (ke.includes('instagram.com')) catat('Instagram click', t.textContent);
+      else if (ke.startsWith('#')) catat('Nav click', ke.slice(1));
+      else if (d.dialog) catat('Dialog open', d.dialog);
+      else if (d.tab) catat('Select model', d.tab);
     }, true);
-    document.addEventListener('change', e => { if (e.target.closest(alat)) catatIsian('Pilih', e.target); });
-    semua('video').forEach(v => v.addEventListener('play', () => catat('Video', v.getAttribute('src').split('/').pop())));
+    document.addEventListener('change', e => { if (e.target.closest(alat)) catatIsian('Select', e.target); });
+    semua('video').forEach(v => v.addEventListener('play', () => catat('Video play', v.getAttribute('src').split('/').pop())));
 
     /* Bagian dihitung terbaca bila berada di tengah layar paling sedikit satu detik, jadi gulir cepat tidak ikut. */
     const jeda = new Map();
     const baca = new IntersectionObserver(daftar => daftar.forEach(({ target, isIntersecting }) => {
       clearTimeout(jeda.get(target));
-      if (isIntersecting) jeda.set(target, setTimeout(() => { baca.unobserve(target); catat('Baca', target.id); }, 1000));
+      if (isIntersecting) jeda.set(target, setTimeout(() => { baca.unobserve(target); catat('Section view', target.id); }, 1000));
     }), { rootMargin: '-50% 0px' });
     semua('main section[id]:not(#atas)').forEach(s => baca.observe(s));
   }

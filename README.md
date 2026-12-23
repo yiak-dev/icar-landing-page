@@ -145,14 +145,20 @@ Halaman mengirim hitungan ke `/hitung` di alamatnya sendiri. Server meneruskanny
 | Nama di dasbor | Artinya |
 |---|---|
 | `/` | Halaman dibuka |
-| `WhatsApp: ...` | Tombol WhatsApp ditekan. Isinya sama dengan kode di pesan, misalnya `studio-V23` |
-| `Chat tipe: ...`, `Chat warna: ...`, dan `Chat` lainnya | Pilihan yang sedang aktif saat tombol WhatsApp ditekan |
-| `Pilih tipe: ...`, `Pilih warna: ...`, dan `Pilih` lainnya | Pilihan diganti, belum tentu lanjut chat |
-| `Telepon: ...`, `Peta: ...`, `Instagram: ...` | Tautan itu ditekan |
-| `Menu: ...` | Menu atau tombol menuju bagian itu ditekan |
-| `Buka: ...` | Hitungan cicilan (`cicil`), tabel perbandingan (`spek`), atau alamat dibuka |
-| `Foto: ...`, `Video: ...` | Galeri digeser atau video diputar |
-| `Baca: ...` | Bagian itu ada di tengah layar paling sedikit 1 detik |
+| `City: ...` | Perkiraan kota pengunjung, misalnya `Bekasi, West Java, ID` |
+| `WhatsApp click: ...` | Tombol WhatsApp ditekan, dirinci per letak tombol |
+| `WhatsApp city: ...` | Perkiraan kota orang yang menekan tombol WhatsApp |
+| `Chat variant: ...`, `Chat color: ...`, dan `Chat` lainnya | Pilihan yang sedang aktif saat tombol WhatsApp ditekan |
+| `Select variant: ...`, `Select color: ...`, dan `Select` lainnya | Pilihan diganti, belum tentu lanjut chat |
+| `Phone click: ...`, `Map click: ...`, `Instagram click: ...` | Tautan itu ditekan |
+| `Nav click: ...` | Menu atau tombol menuju bagian itu ditekan |
+| `Dialog open: ...` | Hitungan cicilan, tabel perbandingan, atau alamat dibuka |
+| `Gallery: ...`, `Video play: ...` | Galeri digeser atau video diputar |
+| `Section view: ...` | Bagian itu ada di tengah layar paling sedikit 1 detik |
+
+Istilah untuk tiap bagian dan tombol ada di `ISTILAH` di `app.js`. Kode di pesan WhatsApp tetap seperti semula, misalnya `WEB-TEMU` sama dengan `WhatsApp click: booking form`.
+
+Kota ditebak dari alamat IP oleh Cloudflare dan dikirim balik server lewat header `X-Kota`. Hasilnya perkiraan: pengguna data seluler sering terbaca di Jakarta. Tanpa Cloudflare, baris `City` tidak muncul.
 
 Setiap nama dihitung satu kali per orang per kunjungan. Sumber pengunjung diambil dari `?dari=`. Bila kosong, dari situs asalnya.
 
@@ -174,7 +180,12 @@ Repo ini hanya menyimpan kode. GitHub Pages tidak diaktifkan di sini.
 5. Atur hosting supaya alamat yang salah menampilkan `404.html`.
 6. Bila statistik dipakai, teruskan `POST /hitung` ke `/count` milik GoatCounter. Tanpa itu halaman tetap jalan, hanya tidak ada hitungan.
 7. Buka alamat baru, lalu coba satu tombol WhatsApp dan satu video.
-8. Daftarkan alamatnya di Google Search Console, lalu kirim `sitemap.xml`.
+8. Daftarkan alamatnya di Google Search Console dan Bing Webmaster Tools, lalu kirim `sitemap.xml`.
+9. Setiap kali isi berubah, beri tahu Bing, Yandex, Naver, dan Seznam lewat IndexNow. Kuncinya berkas `bc4d8bec719f02f6b9004fa6752bb881.txt`, memang boleh dilihat umum:
+
+   ```sh
+   curl "https://api.indexnow.org/indexnow?url=https://icarbekasi.com/&key=bc4d8bec719f02f6b9004fa6752bb881"
+   ```
 
 ## Keamanan
 
