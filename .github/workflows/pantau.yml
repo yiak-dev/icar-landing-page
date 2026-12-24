@@ -1,5 +1,5 @@
 # Pemantau dari luar server. Bila situs mati, GitHub mengirim email ke pemilik akun yang terakhir mengubah jadwal di berkas ini.
-# Jadwal GitHub bisa telat beberapa menit, dan berhenti sendiri bila repo ini 60 hari tanpa commit (tab Actions, tombol Enable workflow).
+# GitHub sering melewatkan jadwal selama berjam-jam, jadi ini pemantau cadangan. Berhenti sendiri bila repo ini 60 hari tanpa commit (tab Actions, tombol Enable workflow).
 name: Pantau situs
 
 on:

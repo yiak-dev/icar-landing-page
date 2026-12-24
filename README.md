@@ -90,7 +90,7 @@ Jangan membuka `index.html` dengan klik dua kali. Browser memblokir `app.js` bil
 node --test
 ```
 
-Hasil yang benar: `pass 13` dan `fail 0`. Jalankan setiap selesai mengubah sesuatu. Tes ini memeriksa:
+Hasil yang benar: `pass 15` dan `fail 0`. Jalankan setiap selesai mengubah sesuatu. Tes ini memeriksa:
 
 - harga sama di tabel, foto utama, deskripsi, contoh cicilan, dan data Google, di semua halaman
 - aturan keamanan halaman tidak dilanggar
@@ -223,7 +223,7 @@ Repo ini hanya menyimpan kode. GitHub Pages tidak diaktifkan di sini.
 - Halaman menolak ditampilkan di dalam situs lain.
 - Google Analytics atau Meta Pixel tidak akan berjalan sebelum aturan di `<head>` dilonggarkan.
 - Alamatnya lewat proxy Cloudflare, jadi alamat server tidak tampil di DNS. Di Cloudflare, Browser Cache TTL harus "Respect Existing Headers". Selain itu, perubahan `app.js` dan `style.css` telat sampai ke pengunjung.
-- `.github/workflows/pantau.yml` membuka situs dari luar tiap 15 menit. Bila gagal, GitHub mengirim email. Jadwalnya berhenti sendiri bila repo ini 60 hari tanpa commit, lalu perlu dinyalakan lagi di tab Actions.
+- `.github/workflows/pantau.yml` dijadwalkan membuka situs dari luar tiap 15 menit. Bila gagal, GitHub mengirim email. GitHub sering melewatkan jadwal itu: dalam 11,5 jam pertama hanya jalan dua kali. Jadi ini pemantau cadangan, bukan andalan. Jadwalnya berhenti sendiri bila repo ini 60 hari tanpa commit, lalu perlu dinyalakan lagi di tab Actions.
 
 ## Hak pakai
 
